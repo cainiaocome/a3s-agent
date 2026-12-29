@@ -8,12 +8,16 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PI_SKIP_VERSION_CHECK=1 \
     PI_OFFLINE=0
 
-# Keep the sandbox small: Pi's coding tools only need a shell, git and ripgrep.
+# Basic tools the coding agent should have inside its sandbox.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         bash \
         ca-certificates \
+        curl \
         git \
+        jq \
+        procps \
+        python3 \
         ripgrep \
     && rm -rf /var/lib/apt/lists/*
 

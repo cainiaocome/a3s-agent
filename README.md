@@ -4,8 +4,8 @@ Sandbox agent images for [a3s](https://github.com/cainiaocome/a3s).
 
 Each subfolder is a self-contained agent image. The first agent is [`adam/`](adam/),
 based on Node.js 24 with the Pi coding agent (`@earendil-works/pi-coding-agent@1.12.0`),
-the CoralBricks provider extension (`pi-coralbricks-provider@1.0.51`), and a minimal
-shell/git/ripgrep toolset.
+the CoralBricks provider extension (`pi-coralbricks-provider@1.0.51`), and basic CLI
+tools (`bash`, `curl`, `git`, `jq`, `procps`, `python3`, `ripgrep`).
 
 Adam contains no model/provider credentials. Supply Pi settings and secrets per agent
 through the orchestrator agent config: put `settings.json` (with `defaultProvider`,
