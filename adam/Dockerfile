@@ -1,19 +1,19 @@
 FROM node:24-bookworm-slim
 
-ENV DEBIAN_FRONTEND=noninteractive
-ENV HOME=/root
-ENV PI_SKIP_VERSION_CHECK=1
-ENV PI_OFFLINE=0
+ARG PI_VERSION=1.12.0
+ARG CORALBRICKS_PROVIDER_VERSION=1.0.51
 
+ENV DEBIAN_FRONTEND=noninteractive \
+    HOME=/root \
+    PI_SKIP_VERSION_CHECK=1 \
+    PI_OFFLINE=0
+
+# Keep the sandbox small: Pi's coding tools only need a shell, git and ripgrep.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         bash \
         ca-certificates \
-        curl \
         git \
-        jq \
-        procps \
-        python3 \
         ripgrep \
     && rm -rf /var/lib/apt/lists/*
 
@@ -24,7 +24,7 @@ RUN set -eux; \
     npm config set fetch-retry-mintimeout 20000; \
     npm config set fetch-retry-maxtimeout 120000; \
     for attempt in 1 2 3 4 5; do \
-        if npm install -g --ignore-scripts --no-fund --no-audit --min-release-age=1 @earendil-works/pi-coding-agent@1.12.0; then \
+        if npm install -g --ignore-scripts --no-fund --no-audit --min-release-age=1 "@earendil-works/pi-coding-agent@${PI_VERSION}"; then \
             break; \
         fi; \
         if [ "$attempt" = "5" ]; then \
@@ -32,10 +32,29 @@ RUN set -eux; \
         fi; \
         sleep $((attempt * 10)); \
     done; \
-    npm cache clean --force; \
     pi --version
 
-RUN mkdir -p /workspace /root/.pi/agent
+# Bake in the CoralBricks Pi provider extension. Provider/model/thinking and
+# the API key are supplied per agent through the orchestrator files/env maps.
+RUN set -eux; \
+    mkdir -p /tmp/coralbricks /root/.pi/agent/extensions/pi-coralbricks-provider; \
+    for attempt in 1 2 3 4 5; do \
+        if (cd /tmp/coralbricks && npm pack --silent "pi-coralbricks-provider@${CORALBRICKS_PROVIDER_VERSION}"); then \
+            break; \
+        fi; \
+        if [ "$attempt" = "5" ]; then \
+            exit 1; \
+        fi; \
+        sleep $((attempt * 10)); \
+    done; \
+    tar -xzf "/tmp/coralbricks/pi-coralbricks-provider-${CORALBRICKS_PROVIDER_VERSION}.tgz" \
+        --strip-components=1 \
+        -C /root/.pi/agent/extensions/pi-coralbricks-provider; \
+    test -f /root/.pi/agent/extensions/pi-coralbricks-provider/index.ts; \
+    rm -rf /tmp/coralbricks /root/.npm; \
+    npm cache clean --force
+
+RUN mkdir -p /workspace /root/.pi/agent && chmod 700 /root/.pi/agent
 WORKDIR /workspace
 
 # OpenSandbox replaces the entrypoint with `tail -f /dev/null` when creating the
