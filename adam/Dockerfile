@@ -58,6 +58,17 @@ RUN set -eux; \
     rm -rf /tmp/coralbricks /root/.npm; \
     npm cache clean --force
 
+# Agent runtime code lives beside the Dockerfile and is copied into the image.
+# Adam uses Pi's TypeScript SDK through the a3s runtime protocol instead of
+# having the orchestrator hardcode a Pi CLI invocation.
+RUN mkdir -p /opt/a3s/agent/node_modules/@earendil-works \
+    && ln -s /usr/local/lib/node_modules/@earendil-works/pi-coding-agent \
+        /opt/a3s/agent/node_modules/@earendil-works/pi-coding-agent
+COPY package.json /opt/a3s/agent/package.json
+COPY src/agent.ts /opt/a3s/agent/agent.ts
+COPY run /opt/a3s/agent/run
+RUN chmod +x /opt/a3s/agent/run
+
 RUN mkdir -p /workspace /root/.pi/agent && chmod 700 /root/.pi/agent
 WORKDIR /workspace
 
