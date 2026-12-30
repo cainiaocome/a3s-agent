@@ -14,15 +14,6 @@ includes Pi (`@earendil-works/pi-coding-agent@1.12.0`), the CoralBricks provider
 (`pi-coralbricks-provider@1.0.51`), and basic CLI tools (`bash`, `curl`, `git`, `jq`,
 `procps`, `python3`, `ripgrep`).
 
-## Documentation
-
-Detailed docs live in [`docs/`](docs/README.md):
-
-- [Agent projects](docs/agent-projects.md) — folder layout, Dockerfile/runtime conventions, adding and publishing agents.
-- [Runtime protocol](docs/runtime-protocol.md) — agent-side protocol contract, persistence, Pi SDK/RPC guidance and debugging.
-- [Adam](docs/adam.md) — image/runtime deep dive, Pi/CoralBricks setup, event mapping and troubleshooting.
-- [Development](docs/development.md) — local checks, image workflow, live smoke testing and common failures.
-
 ## Adam layout
 
 ```text
